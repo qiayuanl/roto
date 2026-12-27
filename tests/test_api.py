@@ -60,7 +60,7 @@ def test_an_unknown_robot_raises_and_lists_the_names(tmp_path, monkeypatch):
         load_robot(tmp_path / "unitree_g1")
 
 
-@pytest.mark.parametrize("name", ["a3_ultra_t3d0", "unitree_g1"])
+@pytest.mark.parametrize("name", ROBOTS)
 def test_a_soma_clip_on_a_robot_with_feet_stands_on_the_floor(tmp_path, name):
     """soma.load_clip of the fixture BVH: the floor plane under the source shifted by its floor estimate on the human
     times the source scale, the file stem and info bvh, scale and source_floor; its problem is that of
@@ -80,8 +80,9 @@ def test_a_soma_clip_on_a_robot_with_feet_stands_on_the_floor(tmp_path, name):
 
 
 @pytest.mark.skipif(not RUNNING.exists(), reason=f"PARC clip {RUNNING.stem} absent (set ROTO_PARC)")
-def test_a_parc_clip_stands_on_its_terrain():
-    robot = load_robot()
+@pytest.mark.parametrize("name", ROBOTS)
+def test_a_parc_clip_stands_on_its_terrain(name):
+    robot = load_robot(name)
     clip = parc.load_clip(RUNNING, robot)
     assert clip.ground.shape == (len(clip.arrays({})["terrain_boxes"]), 6)
     assert clip.files == {"parc_targets.npz": robot.asset_dir / "parc_targets.npz"}

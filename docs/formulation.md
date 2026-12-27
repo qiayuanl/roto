@@ -20,7 +20,8 @@ slot at every frame. The solver is a feasible-path SQP over the whole clip (`ret
 - Every fixed tendon of the MJCF with `limited="true"` and range [lo, hi] keeps lo <= sum_k coef_k q_k <= hi over
   its hinges at every frame.
 - |dq_j| <= v_j / fps per hinge j per frame, with v_j the velocity limit of the MJCF (`velocity_limit/<joint>`). The
-  A3 takes both limits from its URDF (`tools/write_urdf_limits.py`), the G1 from mjlab's G1 and its actuators.
+  A3 and Tiangong 3 take both limits from their URDFs (`tools/write_urdf_limits.py`), the G1 from mjlab's G1
+  and its actuators.
 - The ground ([Ground](#ground)): the floor samples at least `ground_margin` from every box, and the colliders at
   least `ground_margin` from every finite box. The visual surface so keeps at least `ground_margin` - `floor_hull_tol`
   from the ground; both are 1 mm on the shipped robots, so the surface can touch a floor.
@@ -194,7 +195,7 @@ The `SqpConfig` docstring defines each setting; solver internals are module cons
 - Hands: each hand of `a3_ultra_t3d0` is one convex hull on its wrist_yaw link (`tools/build_hand_hull.py`). It
   holds the real hand, so a pose that keeps it clear keeps the real hand clear. Each hand of `unitree_g1` is one
   sphere (`tools/build_hand_sphere.py`), the hand collider of the G1 in an unpublished fork of mjlab that trains on
-  the retargeted clips.
+  the retargeted clips. Each hand of `tiangong3` shares a collider with its wrist roll link.
 
 ## Known limitations
 
@@ -212,7 +213,7 @@ The `SqpConfig` docstring defines each setting; solver internals are module cons
 - PARC's character has no fingers, no toes and no hand rotation, so the hand slots sit on its hand sphere of 40 mm
   radius and the foot slots on its foot box.
 - The slots on a mesh edge or vertex take the mean normal of their faces.
-- The robot slots come from a trained correspondence, so their layout depends on its training seed. Both robots ship
+- The robot slots come from a trained correspondence, so their layout depends on its training seed. The A3 and G1 ship
   seed 4 ([robots.md](robots.md#provenance)); the draws of seeds 0 to 4 differ in mean bone-direction error by up to
   0.5 deg on the A3 and 0.7 deg on the G1. The layout is not mirror-symmetric: a left link and its right link can hold
   different slot counts, and some links hold none. On the A3 the right wrist pitch link holds no slot (the left one

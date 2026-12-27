@@ -8,6 +8,7 @@ like the option `--robot`, is a name of `roto.ROBOTS` or an asset directory path
 |---|---|---|---|
 | `a3_ultra_t3d0` | AgiBot A3 Ultra T3.0, fingers frozen in a closed fist | 38 (31 hinges) | `one`, `run`, `parc`, `run_parc` |
 | `unitree_g1` | Unitree G1 29-DoF of mjlab, sphere hands | 36 (29 hinges) | |
+| `tiangong3` | Tiangong 3 with head yaw and pitch | 38 (31 hinges) | |
 
 qpos is the root position, the root quaternion (w, x, y, z), then the hinges in model order.
 
@@ -29,7 +30,7 @@ were written from (`urdf/*.urdf`) is tested against it. `retarget_slots.npz` and
 field in the file as `doc__<field>`. The output info of a
 clip holds the md5 of the MJCF and of the npz files its reader reads. The README of each asset directory gives its
 model and its rebuild: [a3_ultra_t3d0](../assets/a3_ultra_t3d0/README.md),
-[unitree_g1](../assets/unitree_g1/README.md).
+[unitree_g1](../assets/unitree_g1/README.md), [tiangong3](../assets/tiangong3/README.md).
 
 ## Collision geometry
 
@@ -42,7 +43,7 @@ its docstring):
   so it is in no self-collision pair.
 
 The self-collision pairs (`collision.tree_pairs`) are the body pairs at least three joints apart. A pair of at most
-three joints that those joints keep within 1 mm on more than half of their grid is left out; the shipped robots have
+three joints that those joints keep within 1 mm on more than half of their grid is left out; the A3 and G1 have
 none (the G1 pelvis and torso are within 1 mm on 4 % of their grid). The floor samples and the ground metrics of the QA
 read the visual meshes; its self-collision metrics read the colliders.
 
@@ -50,6 +51,7 @@ read the visual meshes; its self-collision metrics read the colliders.
 |---|---|---|---|---|
 | `a3_ultra_t3d0` | 32 | 147 to 1829 | waist roll, ankle pitch | 352 |
 | `unitree_g1` | 30 | 130 to 3658 | waist roll, ankle pitch | 303 |
+| `tiangong3` | 32 | 136 to 1174 | ankle pitch | 376 |
 
 `tools/build_colliders.py <MJCF>` rewrites the MJCF in place. It is the last tool of an asset build that writes the
 MJCF; on the shipped MJCFs under MuJoCo 4.0.1 it reproduces the shipped geoms.
@@ -59,10 +61,10 @@ MJCF; on the shipped MJCFs under MuJoCo 4.0.1 it reproduces the shipped geoms.
 [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) gives the source and license of each robot description. The
 humanoid slots come from the correspondence method of [UMR](https://github.com/hanyang9/UMR), which
 `tools/bind_robot.py` ports: a network trained on surface points of the human T-pose and of the robot bind pose pairs
-each skin point with a robot point, and UMR's body-segment table picks the slots and their weights. The humanoid bind
-poses come from UMR. The shipped SOMA binding is the output of that port on the T-pose of the SOMA rig of
+each skin point with a robot point, and UMR's body-segment table picks the slots and their weights. The A3 and G1 bind
+poses come from UMR. Each robot's SOMA binding is the output of that port on the T-pose of the SOMA rig of
 `roto prepare` (py-soma-x on the SOMA-X assets, at the uniform shape of BONES-SEED); the G1 model comes from mjlab.
-The training seed of that binding is 4 for both robots: of the seeds 0 to 4, the best-scoring draw that passes the
+The training seed of that binding is 4 for the A3 and G1: of the seeds 0 to 4, the best-scoring draw that passes the
 test suite. Each draw retargets 1000 BONES-SEED clips per robot; its score is the sum of the z-scored means of two
 errors of the retargeted clips, the bone-direction error and the debiased world keypoint error against the source. A
 draw scores only with no penetration, self-collision, tendon, joint-limit or branch-flip violation and at most 52 (A3)
@@ -71,6 +73,11 @@ or 3 (G1) clips stopped at `max_iter`. On the A3, seed 2 scores best but fails
 score. The rule was written down before the scores of seeds 1 to 4, except the test suite: that condition was added
 after seed 2 scored best. The caps are 1.25 times, rounded down, the `max_iter` stops of an earlier binding on the same
 clips (A3 42, G1 3).
+
+Tiangong 3 uses seed 1. On a separate fixed sample of 1000 BONES-SEED clips it scored best among
+seeds 0 to 4. Its 16 `max_iter` stops were below the cap of 30 (24 for the earlier test-rig binding).
+Another 10 clips stopped with `trust_region_collapsed`. The [asset README](../assets/tiangong3/README.md)
+gives the sampling rule, branch-flip screen and scores.
 
 The model files and floor samples are builds under MuJoCo 4.0.1, the outputs of `tools/bind_robot.py` under MuJoCo
 3.3.7. Another MuJoCo version can give other convex hulls and floor samples.

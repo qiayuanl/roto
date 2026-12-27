@@ -39,14 +39,15 @@ def test_assets_agree(asset_dir):
 @pytest.mark.parametrize("asset_dir", ASSETS, ids=lambda p: p.name)
 def test_every_body_with_visual_meshes_has_one_collider(asset_dir):
     """Every body with visual meshes has one collider (the convex hull of those meshes, tools/build_colliders.py);
-    those of the waist roll and the ankle pitch links are in no self-collision pair and collide with no geom."""
+    the dropped hulls are in no self-collision pair and collide with no geom."""
     m = kin.load_model(load_robot(asset_dir).model_path)
     vis = {int(m.geom_bodyid[g]) for g, _ in kin.visual_meshes(m)}
     col = {b: collision.collision_geoms(m, b) for b in range(1, m.nbody)}
     assert {b for b, g in col.items() if g} == vis and all(len(col[b]) == 1 for b in vis)
     out = sorted(vis - set(collision.tree_pairs(m).ravel().tolist()))
-    assert sorted(m.body(b).name.lower() for b in out) == ["left_ankle_pitch_link", "right_ankle_pitch_link",
-                                                          "waist_roll_link"]
+    expected = (["ankle_pitch_l_link", "ankle_pitch_r_link"] if asset_dir.name == "tiangong3" else
+                ["left_ankle_pitch_link", "right_ankle_pitch_link", "waist_roll_link"])
+    assert sorted(m.body(b).name.lower() for b in out) == expected
     assert all(m.geom_conaffinity[g] == 0 and not (m.geom_contype[g] & m.geom_conaffinity).any() for b in out
                for g in col[b])
 

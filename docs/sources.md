@@ -41,7 +41,7 @@ list of `run`. Every clip stands on the floor z = 0, so give it flat-ground clip
   x, y, z, w, `fps`) and `terrain_data` (`hf` (m, n) column heights in m, `min_point` (2,) and `dx`: column (i, j) is
   the dx by dx square centred on min_point + (i, j) dx). An original of `initial/` holds the motion only: `frames`
   (T, 34) and `fps`.
-- The robot needs `parc_targets.npz` (`a3_ultra_t3d0`, `unitree_g1`).
+- The robot needs `parc_targets.npz` (`a3_ultra_t3d0`, `unitree_g1`, `tiangong3`).
 
 `roto run_parc` solves the original clip set (`parc.original_clips`): every file of `initial/` except the category
 `misc_mdm` and the mirrored `*_flipped` files, 139 clips. An original takes the terrain of its same-name file in

@@ -19,11 +19,10 @@ from conftest import PARC, robot
 from roto import cli, ground, kin
 from roto.datasets import parc, timing
 from roto.datasets.soma import bound_rig, source_from_bvh
-from roto.retarget import Solver, SqpConfig, load_robot, problem_from_source
+from roto.retarget import ROBOTS, Solver, SqpConfig, load_robot, problem_from_source
 from roto.retarget.config import HARD_TOL
 
 SOLE = -(0.421546 + 0.40987 + 0.0225 + 0.0275)             # m, the soles below the root in the zero pose
-PARC_ROBOTS = ("unitree_g1", "a3_ultra_t3d0")              # the robots with a PARC binding (parc_targets.npz)
 TESSELLATION = 2.5e-3                                       # m, largest gap of the geom tessellation of bind_robot.py
 
 
@@ -213,7 +212,7 @@ def geom_distance(x: np.ndarray, kind: str, par) -> np.ndarray:
     return np.linalg.norm(np.maximum(d, 0.0), axis=1) + np.minimum(d.max(axis=1), 0.0)
 
 
-@pytest.mark.parametrize("name", PARC_ROBOTS)
+@pytest.mark.parametrize("name", ROBOTS)
 def test_parc_binding_puts_every_slot_on_its_character_body(name):
     """parc_targets.npz (tools/bind_robot.py): every slot's segment is the character body it rides (UMR's character
     schema has one segment per body); its zero-pose point lies within TESSELLATION of a geom surface of that body;
@@ -283,14 +282,18 @@ def test_a_terrain_is_the_ground_of_its_problem(tmp_path):
     assert sum(len(k) for k in sv.contact.slots) > 0 and sv.n_contact_slot_frames > 0
 
 
-def test_roto_parc_writes_the_terrain(tmp_path, monkeypatch, model):
+@pytest.mark.parametrize("name", ROBOTS)
+def test_roto_parc_writes_the_terrain(tmp_path, monkeypatch, name):
     """``roto parc`` on the character standing on a block for 8 frames: a solve on the terrain, the scaled terrain in
     the output, the terrain source in info, and a QA record with no terrain penetration, no source floor and the
     contact metrics measured on the block."""
-    clip = fixture_terrain_clip(parc.character_source(step_up(4, 0, 0.0, 0.0), robot().parc, 1.0))
+    rob = load_robot(name)
+    model = kin.load_model(rob.model_path)
+    clip = fixture_terrain_clip(parc.character_source(step_up(4, 0, 0.0, 0.0), rob.parc, 1.0))
     monkeypatch.setattr(parc, "parc_clip", lambda path, rob: clip)
     (tmp_path / "clip.pkl").write_bytes(b"")
-    cli.main(["parc", str(tmp_path / "clip.pkl"), str(tmp_path / "out.npz")])
+    args = [] if name == "a3_ultra_t3d0" else ["--robot", name]
+    cli.main(["parc", str(tmp_path / "clip.pkl"), str(tmp_path / "out.npz"), *args])
     z = np.load(tmp_path / "out.npz")
     m = clip.motion
     assert z["qpos"].shape == (8, model.nq) and float(z["fps"]) == 30.0 and str(z["stem"]) == "clip"

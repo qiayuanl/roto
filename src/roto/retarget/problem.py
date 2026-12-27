@@ -20,7 +20,7 @@ from ..ground import check as check_ground
 REPO_ROOT = Path(__file__).resolve().parents[3]
 ASSET_DIR = REPO_ROOT / "assets" / "a3_ultra_t3d0"
 #: The robot names: directories under REPO_ROOT/assets (``load_robot``).
-ROBOTS = ("a3_ultra_t3d0", "unitree_g1")
+ROBOTS = ("a3_ultra_t3d0", "unitree_g1", "tiangong3")
 CHECKOUT_HINT = "roto runs from its source checkout, installed with uv sync"
 SLOTS_FILE = "retarget_slots.npz"
 SOMA_FILE = "soma_targets.npz"

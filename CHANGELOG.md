@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- Tiangong 3 (`--robot tiangong3`) with 31 hinges for SOMA BVH and PARC clips.
+
 ## [0.1.0] - 2026-12-07
 
 ### Added

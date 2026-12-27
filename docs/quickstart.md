@@ -83,4 +83,5 @@ The command line does the same:
 ```
 uv run roto one CLIP.bvh OUT.npz                      # on the A3
 uv run roto one CLIP.bvh OUT.npz --robot unitree_g1   # on the G1
+uv run roto one CLIP.bvh OUT.npz --robot tiangong3   # on Tiangong 3
 ```

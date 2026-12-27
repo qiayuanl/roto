@@ -13,6 +13,7 @@ terrain) are hard constraints that every SQP iterate holds. The outputs are trai
 |---|---|---|---|
 | `a3_ultra_t3d0` | AgiBot A3 Ultra T3.0, fingers in a closed fist | default | default |
 | `unitree_g1` | Unitree G1 29-DoF of mjlab, sphere hands | yes | yes |
+| `tiangong3` | [Tiangong 3](assets/tiangong3/README.md), 31 hinges including the head | yes | yes |
 
 A source needs its binding in the robot's asset directory: `soma_targets.npz` for SOMA BVH, `parc_targets.npz` for
 PARC ([docs/robots.md](docs/robots.md)). SOMA BVH also needs the SOMA rig of BONES-SEED, which `roto prepare` builds
@@ -140,8 +141,8 @@ in flight. A PARC clip adds its terrain. `run` and `run_parc` append one line pe
 
 - [UMR](https://github.com/hanyang9/UMR): the humanoid slots come from UMR's correspondence pipeline.
   `tools/bind_robot.py` ports its surface correspondence network and its body-segment table of slot counts and
-  weights, and the slot normals use its transport of the robot T-pose normal. The humanoid bind poses come from UMR.
-  The shipped SOMA binding is the output of that port on the T-pose of the SOMA rig of `roto prepare`.
+  weights, and the slot normals use its transport of the robot T-pose normal. The A3 and G1 bind poses come from UMR.
+  All three robots use the SOMA rig of `roto prepare` for binding.
 - [NVIDIA SOMA-X](https://huggingface.co/nvidia/SOMA-X): `roto prepare` builds the SOMA rig with the SOMA layer of
   py-soma-x on the SOMA-X assets; the test rig `tests/data/soma_rig.npz` is SOMA-X at the MHR mean identity.
 - [HPIPM](https://github.com/giaf/hpipm) and [BLASFEO](https://github.com/giaf/blasfeo): HPIPM, on BLASFEO's linear
